@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <title>Математика 5–6 класс</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 600px; margin: 2rem auto; padding: 0 1rem; }
+    h1, h2 { text-align: center; }
+    .section { border: 1px solid #ccc; padding: 1rem; margin-bottom: 1rem; border-radius: 8px; }
+    label { display: block; margin-top: 0.5rem; font-weight: bold; }
+    input { width: 100%; padding: 0.5rem; box-sizing: border-box; }
+    button { margin-top: 1rem; padding: 0.6rem 1rem; cursor: pointer; background: #007bff; color: white; border: none; border-radius: 4px; }
+    button:hover { background: #0056b3; }
+    #result, #hint { margin-top: 1rem; padding: 0.8rem; background: #f5f5f5; border-radius: 4px; white-space: pre-wrap; }
+    select { width: 100%; padding: 0.5rem; }
+  </style>
+</head>
+<body>
+  <h1>Помощник по математике (5–6 класс)</h1>
+
+  <!-- Арифметика -->
+  <div class="section">
+    <h2>Арифметика</h2>
+    <select id="arith-op">
+      <option value="add">Сложение</option>
+      <option value="sub">Вычитание</option>
+      <option value="mul">Умножение</option>
+      <option value="div">Деление (целая часть и остаток)</option>
+    </select>
+    <label>Число A</label>
+    <input type="number" id="arith-a" />
+    <label>Число B</label>
+    <input type="number" id="arith-b" />
+    <button onclick="calcArith()">Посчитать</button>
+    <div id="arith-result"></div>
+    <div id="arith-hint"></div>
+  </div>
+
+  <!-- Дроби -->
+  <div class="section">
+    <h2>Дроби</h2>
+    <p>Сокращение дроби: введите числитель и знаменатель.</p>
+    <label>Числитель</label>
+    <input type="number" id="frac-num" />
+    <label>Знаменатель</label>
+    <input type="number" id="frac-den" />
+    <button onclick="reduceFraction()">Сократить дробь</button>
+    <div id="frac-result"></div>
+    <div id="frac-hint"></div>
+  </div>
+
+  <!-- Проценты -->
+  <div class="section">
+    <h2>Проценты</h2>
+    <select id="percent-mode">
+      <option value="part">Найти процент от числа (X% от Y)</option>
+      <option value="percent">Сколько процентов X составляет от Y</option>
+    </select>
+    <label id="percent-label-1">Введите первое число</label>
+    <input type="number" id="percent-val1" />
+    <label id="percent-label-2">Введите второе число</label>
+    <input type="number" id="percent-val2" />
+    <button onclick="calcPercent()">Посчитать</button>
+    <div id="percent-result"></div>
+    <div id="percent-hint"></div>
+  </div>
+
+  <script>
+    // НОД для сокращения дробей
+    function gcd(a, b) {
+      a = Math.abs(a); b = Math.abs(b);
+      while (b !== 0) {
+        let t = b;
+        b = a % b;
+        a = t;
+      }
+      return a;
+    }
+
+    function calcArith() {
+      const op = document.getElementById('arith-op').value;
+      const a = Number(document.getElementById('arith-a').value);
+      const b = Number(document.getElementById('arith-b').value);
+      const resEl = document.getElementById('arith-result');
+      const hintEl = document.getElementById('arith-hint');
+
+      if (isNaN(a) || isNaN(b)) {
+        resEl.textContent = 'Пожалуйста, введите числа.';
+        hintEl.textContent = '';
+        return;
+      }
+
+      let resText = '';
+      let hintText = '';
+
+      if (op === 'add') {
+        resText = `${a} + ${b} = ${a + b}`;
+        hintText = 'Чтобы сложить числа, просто прибавь второе к первому. Если числа с разными знаками, вычитай меньшее из большего и ставь знак большего числа.';
+      } else if (op === 'sub') {
+        resText = `${a} - ${b} = ${a - b}`;
+        hintText = 'Вычитание — это как прибавить противоположное число: a - b = a + (-b).';
+      } else if (op === 'mul') {
+        resText = `${a} × ${b} = ${a * b}`;
+        hintText = 'Умножение — это многократное сложение. При умножении отрицательных чисел результат положительный, если оба числа отрицательные.';
+      } else if (op === 'div') {
+        if (b === 0) {
+          resText = 'На ноль делить нельзя!';
+          hintText = '';
+          resEl.textContent = resText;
+          return;
+        }
+        const q = Math.floor(a / b);
+        const r = a % b;
+        resText = `${a} ÷ ${b} = ${q} (остаток ${r})`;
+        hintText = 'Деление с остатком: найди наибольшее число, которое можно умножить на делитель и не превысить делимое. Это частное, а разница — остаток.';
+      }
+
+      resEl.textContent = resText;
+      hintEl.textContent = hintText;
+    }
+
+    function reduceFraction() {
+      const num = Number(document.getElementById('frac-num').value);
+      const den = Number(document.getElementById('frac-den').value);
+      const resEl = document.getElementById('frac-result');
+      const hintEl = document.getElementById('frac-hint');
+
+      if (isNaN(num) || isNaN(den) || den === 0) {
+        resEl.textContent = den === 0 ? 'Знаменатель не может быть нулём.' : 'Пожалуйста, введите числа.';
+        hintEl.textContent = '';
+        return;
+      }
+
+      const sign = (num < 0) !== (den < 0) ? -1 : 1;
+      const n = Math.abs(num);
+      const d = Math.abs(den);
+      const g = gcd(n, d);
+      const reducedNum = sign * (n / g);
+      const reducedDen = d / g;
+
+      resEl.textContent = `Сокращённая дробь: ${reducedNum}/${reducedDen}`;
+      hintEl.textContent = 'Чтобы сократить дробь, найди наибольший общий делитель числителя и знаменателя и раздели оба числа на него.';
+    }
+
+    function calcPercent() {
+      const mode = document.getElementById('percent-mode').value;
+      const v1 = Number(document.getElementById('percent-val1').value);
+      const v2 = Number(document.getElementById('percent-val2').value);
+      const resEl = document.getElementById('percent-result');
+      const hintEl = document.getElementById('percent-hint');
+
+      if (isNaN(v1) || isNaN(v2)) {
+        resEl.textContent = 'Пожалуйста, введите числа.';
+        hintEl.textContent = '';
+        return;
+      }
+
+      let resText = '';
+      let hintText = '';
+
+      if (mode === 'part') {
+        // X% от Y
+        const percent = v1;
+        const base = v2;
+        const result = (percent / 100) * base;
+        resText = `${percent}% от ${base} = ${result}`;
+        hintText = 'Процент — это сотая часть. Чтобы найти X% от числа, умножь число на X и раздели на 100.';
+      } else if (mode === 'percent') {
+        // Сколько процентов X от Y
+        const part = v1;
+        const whole = v2;
+        if (whole === 0) {
+          resText = 'Нельзя делить на ноль.';
+          hintText = '';
+          resEl.textContent = resText;
+          return;
+        }
+        const result = (part / whole) * 100;
+        resText = `${part} составляет ${result}% от ${whole}`;
+        hintText = 'Чтобы узнать, сколько процентов одно число составляет от другого, раздели первое на второе и умножь на 100.';
+      }
+
+      resEl.textContent = resText;
+      hintEl.textContent = hintText;
+    }
+  </script>
+</body>
+</html>
